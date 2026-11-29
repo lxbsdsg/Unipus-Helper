@@ -11,7 +11,11 @@ if not exist ".venv\Scripts\python.exe" (
 
 echo [2/2] Checking dependencies...
 ".venv\Scripts\python.exe" -m pip install -q -r requirements.txt
+if not errorlevel 1 goto :deps_ok
+echo Default PyPI unreachable; retrying with Tsinghua mirror...
+".venv\Scripts\python.exe" -m pip install -q -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 if errorlevel 1 goto :error
+:deps_ok
 
 echo.
 echo Starting Unipus Helper...
