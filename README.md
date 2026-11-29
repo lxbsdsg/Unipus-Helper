@@ -97,6 +97,7 @@ run.bat --cli --no-prompt --yes
 ### Windows 双击启动
 
 双击 `run.bat`。脚本会自动创建 `.venv`、安装依赖并启动，浏览器会打开 <http://127.0.0.1:8765/>。
+如果默认 PyPI 源连接失败，脚本会自动改用清华镜像重试一次。
 
 ### macOS / Linux
 
