@@ -3,10 +3,24 @@ from pathlib import Path
 WEB = Path(__file__).parents[1] / "unipus_web" / "web"
 
 
+def _read_js():
+    return "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted((WEB / "js").glob("*.js"))
+    )
+
+
+def _read_css():
+    return "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in [WEB / "style.css", *sorted((WEB / "css").glob("*.css"))]
+    )
+
+
 def test_required_elements_and_endpoints_exist():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    js = (WEB / "app.js").read_text(encoding="utf-8")
-    css = (WEB / "style.css").read_text(encoding="utf-8")
+    js = _read_js()
+    css = _read_css()
 
     for selector in [
         "task-list",
@@ -149,7 +163,7 @@ def test_no_inline_external_scripts():
 
 
 def test_styles_support_both_themes():
-    css = (WEB / "style.css").read_text(encoding="utf-8")
+    css = _read_css()
     assert '[data-theme="dark"]' in css
     assert "prefers-reduced-motion" in css
     assert "focus-visible" in css
@@ -157,7 +171,7 @@ def test_styles_support_both_themes():
 
 def test_catalog_ui_has_navigation_and_item_panes():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    css = (WEB / "style.css").read_text(encoding="utf-8")
+    css = _read_css()
 
     assert 'class="catalog-workbench"' in html
     assert ".catalog-workbench" in css
