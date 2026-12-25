@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -22,7 +23,7 @@ from pydantic import BaseModel
 
 
 class NoCacheStaticFiles(StaticFiles):
-    """静态资源禁用强缓存，避免改动 app.js/style.css 后仍需 Ctrl+F5。"""
+    """静态资源禁用强缓存，避免改动前端模块后仍需 Ctrl+F5。"""
 
     def file_response(self, *args, **kwargs):
         response = super().file_response(*args, **kwargs)
@@ -45,6 +46,7 @@ logger = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
 
 _ALLOWED_HOSTS = {"127.0.0.1", "localhost", "::1"}
+_STATIC_ASSET_RE = re.compile(r'((?:src|href)=")(/static/[^"?]+)(?:\?[^"]*)?(")')
 
 
 def _hostname(host_header: str | None) -> str:
@@ -104,7 +106,7 @@ def create_app(
     proxy: str | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Unipus Helper", version=VERSION)
-    # 每次进程启动生成新的资源令牌，重启后浏览器必然拉取新的 app.js/style.css，
+    # 每次进程启动生成新的资源令牌，重启后浏览器必然拉取新的前端模块，
     # 不必手动 Ctrl+F5。
     asset_token = f"{VERSION}-{int(time.time())}"
 
@@ -160,9 +162,13 @@ def create_app(
     @app.get("/", include_in_schema=False)
     def index():
         html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
-        # 静态资源带上版本号，发版后浏览器会自动获取新文件。
-        html = html.replace("/static/app.js", f"/static/app.js?v={asset_token}")
-        html = html.replace("/static/style.css", f"/static/style.css?v={asset_token}")
+        # 所有样式与脚本模块统一带上版本号，发版后浏览器会自动获取新文件。
+        html = _STATIC_ASSET_RE.sub(
+            lambda match: (
+                f"{match.group(1)}{match.group(2)}?v={asset_token}{match.group(3)}"
+            ),
+            html,
+        )
         return HTMLResponse(html, headers={"Cache-Control": "no-cache, must-revalidate"})
 
     app.mount("/static", NoCacheStaticFiles(directory=WEB_DIR), name="static")

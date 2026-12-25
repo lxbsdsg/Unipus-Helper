@@ -71,11 +71,43 @@ def _launch_chromium(playwright):
     try:
         return playwright.chromium.launch(headless=True)
     except Exception:
-        # pip 版 Playwright 与已安装浏览器缓存版本不一致时，回退到本机缓存。
+        # pip 版 Playwright 与已安装浏览器缓存版本不一致时，回退到本机浏览器。
+        candidates = []
+        preferred = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+        if preferred:
+            candidates.append(preferred)
         pattern = os.path.join(
             os.environ.get("LOCALAPPDATA", ""), "ms-playwright", "chromium-*", "chrome-win64", "chrome.exe"
         )
-        for executable in sorted(glob.glob(pattern), reverse=True):
+        candidates.extend(sorted(glob.glob(pattern), reverse=True))
+        candidates.extend(
+            [
+                os.path.join(
+                    os.environ.get("PROGRAMFILES", ""),
+                    "Google",
+                    "Chrome",
+                    "Application",
+                    "chrome.exe",
+                ),
+                os.path.join(
+                    os.environ.get("PROGRAMFILES(X86)", ""),
+                    "Google",
+                    "Chrome",
+                    "Application",
+                    "chrome.exe",
+                ),
+                os.path.join(
+                    os.environ.get("PROGRAMFILES(X86)", ""),
+                    "Microsoft",
+                    "Edge",
+                    "Application",
+                    "msedge.exe",
+                ),
+            ]
+        )
+        for executable in candidates:
+            if not executable or not os.path.exists(executable):
+                continue
             try:
                 return playwright.chromium.launch(headless=True, executable_path=executable)
             except Exception:
