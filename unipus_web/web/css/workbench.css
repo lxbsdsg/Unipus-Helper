@@ -379,10 +379,35 @@
   font-size: 0.8125rem;
 }
 
-.practice-action-bar,
-.duration-action-bar {
-  justify-content: flex-end;
+#duration-target-form > .form-section {
+  overflow-y: auto;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
+
+.stage-body:has(> #duration-target-form) {
+  display: flex;
+  flex-direction: column;
+}
+
+#duration-target-form { min-height: 0; }
+#duration-target-options { min-height: 88px; }
+
+.duration-action-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 12px;
+  flex: none;
+}
+
+.duration-action-bar .duration-input-group {
+  justify-content: flex-start;
+}
+
+.duration-action-bar input { height: 44px; }
+.duration-action-bar p { grid-column: 1 / -1; }
+.duration-action-bar:has(.form-error:not([hidden])) .hint { display: none; }
 
 .stage-running {
   overflow-wrap: anywhere;

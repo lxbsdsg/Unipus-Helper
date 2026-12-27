@@ -209,23 +209,20 @@
             <h3>选择计时内容</h3>
             <span class="selection-hint" id="duration-target-count">0 个</span>
           </div>
-          <p>可多选，同时并行计时。总耗时接近单项最长时长。</p>
+          <p>多项练习可同时计时。请保持程序运行，学习时长以平台统计为准。</p>
         </div>
         <div id="duration-target-options" class="option-list" role="group" aria-label="计时内容"></div>
         <p id="duration-target-summary" class="selection-summary">请选择要累计时长的学习内容（可多选）</p>
       </div>
-      <div class="form-section compact-section">
-        <label class="duration-input-group duration-input-stack" for="duration-per-practice">
+      <footer class="stage-form-foot duration-action-bar">
+        <label class="duration-input-group" for="duration-per-practice">
           <span>每项时长（秒）</span>
           <input id="duration-per-practice" type="text" inputmode="numeric" value="30" required
-                 aria-describedby="duration-per-practice-hint" placeholder="30 或 10,30">
+                 aria-describedby="duration-per-practice-hint duration-target-error" placeholder="30 或 10,30">
         </label>
-        <p id="duration-per-practice-hint" class="hint">填 30 表示固定 30 秒；填 10,30 表示随机 10~30 秒。</p>
-        <p class="hint">学习时长以平台最终统计为准。请保持程序运行。</p>
-      </div>
-      <p id="duration-target-error" class="form-error" role="alert" hidden></p>
-      <footer class="stage-form-foot duration-action-bar">
         <button type="submit" class="btn btn-primary" id="duration-target-submit" disabled>开始并行计时</button>
+        <p id="duration-per-practice-hint" class="hint">固定 30 秒填 30，随机 10–30 秒填 10,30</p>
+        <p id="duration-target-error" class="form-error" role="alert" hidden></p>
       </footer>
     </form>
 

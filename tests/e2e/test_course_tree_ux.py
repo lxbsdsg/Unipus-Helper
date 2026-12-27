@@ -374,6 +374,51 @@ def test_all_form_submit_buttons_sticky_and_visible(page, base_url):
         assert info["visible"], (btn_id, info)
 
 
+def test_duration_input_and_submit_share_visible_footer(page, base_url):
+    """长列表、校验报错和小屏下都能直接编辑时长并开始计时。"""
+    targets = [
+        duration_target(str(i), "Listening", unit=str(i), unit_name=f"Unit {i}", index=i)
+        for i in range(1, 18)
+    ]
+    task = task_snapshot(
+        status="NEED_OPERATION", user_operation="CHOOSE_DURATION",
+        practice_mode="duration", duration_targets=targets,
+    )
+    install_base_mocks(page, task)
+    page.emulate_media(reduced_motion="reduce")
+    for width, height in [(1366, 768), (1280, 640), (390, 844), (320, 568)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(base_url)
+        page.wait_for_selector("#stage-body #duration-per-practice")
+        if width <= 820:
+            page.wait_for_function("scrollY > 0")
+        for value in ("30", "0", "10,30"):
+            info = page.evaluate(
+                """value => {
+                  const field = document.querySelector('#duration-per-practice');
+                  const submit = document.querySelector('#duration-target-submit');
+                  const list = document.querySelector('#duration-target-options');
+                  field.value = value;
+                  field.dispatchEvent(new Event('input'));
+                  const a = field.getBoundingClientRect();
+                  const b = submit.getBoundingClientRect();
+                  const visible = (node, r) =>
+                    document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === node;
+                  return {
+                    scrollable: list.scrollHeight > list.clientHeight,
+                    sameFooter: field.closest('footer') === submit.closest('footer'),
+                    aligned: Math.abs(a.bottom - b.bottom) < 1 && a.right < b.left,
+                    visible: visible(field, a) && visible(submit, b),
+                    error: !document.querySelector('#duration-target-error').hidden,
+                  };
+                }""", value,
+            )
+            assert info == {
+                "scrollable": True, "sameFooter": True, "aligned": True,
+                "visible": True, "error": value == "0",
+            }, (width, height, value, info)
+
+
 def test_catalog_item_list_fully_expands(page, base_url):
     """题目列表应横向展开，题型/路径信息换行显示而非截断。"""
     tree = {"name": "教程", "type": "book", "units": [{"id": "u1", "role": "unit", "caption": "Unit 1", "name": "U1", "children": [
