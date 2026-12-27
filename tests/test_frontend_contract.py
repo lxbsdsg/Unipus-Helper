@@ -128,7 +128,7 @@ def test_required_elements_and_endpoints_exist():
     assert "--stage-footer-shadow" in css
     assert "margin: 12px 20px !important" not in css
     # 所有模式入口在手机端一致地滚入工作台
-    assert s.count("state.scrollStageOnNextForm = true") >= 5 if False else js.count("state.scrollStageOnNextForm = true") >= 5
+    assert js.count("state.scrollStageOnNextForm = true") >= 5
     # READY 设置步骤可返回重新选择模式
     assert "重选模式" in js
     # 刷时长启动后课程列表由任务线程异步加载：不能立刻 GET /courses 拿空列表，

@@ -1,106 +1,18 @@
 'use strict';
 
-/* ------------------------------------------------------------ WebSocket */
-
-function setConnection(stateName) {
-  const node = $('#conn-status');
-  node.dataset.state = stateName;
-  $('#conn-label').textContent =
-    { online: '已连接', offline: '已断开', connecting: '连接中' }[stateName] || stateName;
-}
-
-function connectWebSocket() {
-  setConnection('connecting');
-  const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
-  const socket = new WebSocket(`${protocol}://${location.host}/ws`);
-  state.ws = socket;
-
-  socket.addEventListener('open', () => {
-    state.reconnectDelay = 1000;
-    setConnection('online');
-  });
-
-  socket.addEventListener('message', (event) => {
-    let payload;
-    try {
-      payload = JSON.parse(event.data);
-    } catch {
-      return;
-    }
-    handleEvent(payload);
-  });
-
-  socket.addEventListener('close', () => {
-    setConnection('offline');
-    state.ws = null;
-    setTimeout(connectWebSocket, state.reconnectDelay);
-    state.reconnectDelay = Math.min(state.reconnectDelay * 2, 10000);
-  });
-
-  socket.addEventListener('error', () => socket.close());
-}
-
-function handleEvent(event) {
-  switch (event.type) {
-    case 'snapshot': {
-      const tasks = Array.isArray(event.data) ? event.data : [];
-      state.tasks = new Map(tasks.map((task) => [task.id, task]));
-      if (!state.stageTaskId || !state.tasks.has(state.stageTaskId)) {
-        const first = tasks[0];
-        state.stageTaskId = first ? first.id : null;
-        state.stageView = first ? taskMode(first) : 'empty';
-      }
-      renderTasks();
-      break;
-    }
-    case 'task.added':
-    case 'task.updated': {
-      const task = event.data;
-      if (!task || !task.id) return;
-      state.tasks.set(task.id, task);
-      if (!state.stageTaskId) state.stageTaskId = task.id;
-      renderTasks();
-      maybeRemember(task);
-      // 关键状态变化（进入/离开 NEED_OPERATION、READY）后主动重绘工作台，
-      // 不依赖调用方先刷新快照，避免 WS 路径下表单迟迟不出现。
-      if (state.stageTaskId === task.id && stageViewForTask(task) !== state.stageView) {
-        renderStage();
-      }
-      if (task.status === 'ERROR') {
-        state.pendingRemember.delete(task.id);
-        toast(`${task.name || task.username || task.id}：${task.error || task.description}`, 'error');
-      }
-      if ($('#manage-dialog').open && state.activeTaskId === task.id) renderManage(task);
-      break;
-    }
-    case 'task.removed': {
-      const id = event.data && event.data.id;
-      if (!id) return;
-      state.tasks.delete(id);
-      renderTasks();
-      // 当前工作台任务被删除时立即清空 stage，避免继续渲染幽灵任务。
-      if (state.stageTaskId === id) setStage(null);
-      if (state.activeTaskId === id && $('#manage-dialog').open) $('#manage-dialog').close();
-      break;
-    }
-    case 'task.warning':
-      toast(event.data.message, 'warning');
-      break;
-    case 'task.error':
-      toast(event.data.message, 'error');
-      break;
-    case 'log.append':
-      appendLog(event.data);
-      break;
-    case 'network.append':
-      appendNetwork(event.data);
-      break;
-    default:
-      break;
-  }
-}
-
 /* ------------------------------------------------------------ 日志面板 */
+
+function isErrorLog(record) {
+  return record.level === 'ERROR' || record.level === 'CRITICAL';
+}
+
+function setDiagnostics(logs, network) {
+  state.logs = logs;
+  state.network = network;
+  state.logErrors = logs.filter(isErrorLog).length;
+  setNavCount('log', state.logErrors);
+  setNavCount('net', network.length);
+}
 
 function logMatches(record) {
   const filter = state.logFilter;
@@ -118,6 +30,7 @@ function logMatches(record) {
 
 function logRow(record) {
   const row = el('div', 'log-row');
+  row.record = record;
   row.append(el('span', 'log-time', formatTime(record.ts)));
 
   const level = el('span', 'log-level', String(record.level || '').toLowerCase());
@@ -133,21 +46,22 @@ function logRow(record) {
 
 function renderLogs() {
   const box = $('#log-list');
-  if (!box) return;
-  box.textContent = '';
+  if (!$('#debug-drawer').open) return;
   const filtered = state.logs.filter(logMatches).slice(-1500);
-  for (const record of filtered) box.append(logRow(record));
+  box.replaceChildren(...filtered.map(logRow));
   if ($('#log-autoscroll').checked) box.scrollTop = box.scrollHeight;
-  renderSidebarCounts();
 }
 
 function appendLog(record) {
   state.logs.push(record);
-  if (state.logs.length > 5000) state.logs.splice(0, state.logs.length - 5000);
-  $('#context-log-count').textContent = `${state.logs.length} 条`;
-  renderSidebarCounts();
-  if ($('#debug-drawer').classList.contains('is-open') && !$('#panel-logs').hidden && logMatches(record)) {
-    const box = $('#log-list');
+  if (isErrorLog(record)) state.logErrors++;
+  const removed = state.logs.length > 5000 ? state.logs.shift() : null;
+  if (removed && isErrorLog(removed)) state.logErrors--;
+  setNavCount('log', state.logErrors);
+  if (!$('#debug-drawer').open || $('#panel-logs').hidden) return;
+  const box = $('#log-list');
+  if (removed && box.firstElementChild?.record === removed) box.firstElementChild.remove();
+  if (logMatches(record)) {
     box.append(logRow(record));
     while (box.childElementCount > 1500) box.firstElementChild.remove();
     if ($('#log-autoscroll').checked) box.scrollTop = box.scrollHeight;
@@ -191,6 +105,7 @@ function buildNetworkDetail(record) {
 
 function networkRow(record) {
   const details = el('details', 'net-row');
+  details.record = record;
   const summary = document.createElement('summary');
   summary.append(el('span', 'net-method', record.method || 'GET'));
 
@@ -218,31 +133,61 @@ function networkRow(record) {
 
 function renderNetwork() {
   const box = $('#network-list');
-  if (!box) return;
-  box.textContent = '';
-  const filtered = state.network.filter(netMatches).slice(-600).reverse();
-  for (const record of filtered) box.append(networkRow(record));
-  updateNetworkCount();
+  if (!$('#debug-drawer').open) return;
+  const filtered = state.network.filter(netMatches);
+  box.replaceChildren(...filtered.slice(-600).reverse().map(networkRow));
+  updateNetworkCount(filtered.length);
 }
 
-function updateNetworkCount() {
-  const count = state.network.filter(netMatches).length;
-  const node = $('#net-count');
-  if (node) node.textContent = `${count} 条`;
-  renderSidebarCounts();
+function updateNetworkCount(count) {
+  state.filteredNetworkCount = count;
+  $('#net-count').textContent = count + ' 条';
 }
 
 function appendNetwork(record) {
   state.network.push(record);
-  if (state.network.length > 2000) state.network.splice(0, state.network.length - 2000);
-  updateNetworkCount();
-  if (
-    $('#debug-drawer').classList.contains('is-open') &&
-    !$('#panel-network').hidden &&
-    netMatches(record)
-  ) {
-    const box = $('#network-list');
+  const removed = state.network.length > 2000 ? state.network.shift() : null;
+  setNavCount('net', state.network.length);
+  if (!$('#debug-drawer').open || $('#panel-network').hidden) return;
+  const box = $('#network-list');
+  if (removed && box.lastElementChild?.record === removed) {
+    box.lastElementChild.remove();
+  }
+  if (netMatches(record)) {
     box.prepend(networkRow(record));
     while (box.childElementCount > 600) box.lastElementChild.remove();
+  }
+  const delta = Number(netMatches(record)) - Number(!!removed && netMatches(removed));
+  if (delta) updateNetworkCount(state.filteredNetworkCount + delta);
+}
+
+function exportLogs() {
+  const lines = state.logs
+    .filter(logMatches)
+    .map((record) => `${new Date(record.ts).toISOString()} [${record.level}] [${record.task_id || '-'}] ${record.message}`);
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  downloadBlob(blob, `unipus_logs_${Date.now()}.log`);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadReport() {
+  try {
+    const response = await fetch('/api/report', { method: 'POST' });
+    if (!response.ok) throw new Error('报告生成失败');
+    downloadBlob(await response.blob(), `unipus_report_${Date.now()}.zip`);
+    $('#report-modal').close();
+    toast('报告已下载', 'success');
+  } catch (error) {
+    toast(error.message, 'error');
   }
 }

@@ -1,43 +1,54 @@
 /* Main task stage, progress track, and setup flows */
 
-.stage {
+.stage-content {
   display: flex;
-  min-width: 0;
-  min-height: 560px;
   flex-direction: column;
-  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgba(14, 30, 24, 0.04);
+  overflow: clip;
 }
 
 @media (min-width: 821px) {
-  .stage {
-    max-height: calc(100vh - 112px);
-  }
-
-  .stage-body {
-    overflow-y: auto;
-  }
+  .stage-content { max-height: calc(100dvh - clamp(90px, 12vh, 120px) - 24px); }
+  .stage-body { overflow-y: auto; }
 }
 
-.stage-empty {
-  display: grid;
-  min-height: 430px;
-  flex: 1;
-  place-content: center;
-  justify-items: center;
-  padding: 40px 24px;
-  text-align: center;
-}
-
-.stage-content {
+#mode-options {
   display: flex;
-  min-height: 560px;
-  flex: 1;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding: 14px var(--stage-body-padding);
+  color: var(--ink-3);
+  background: var(--surface-2);
+  counter-reset: step;
 }
+
+.rail-step {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .8125rem;
+}
+
+.rail-step::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--surface-3);
+  border-radius: 50%;
+}
+
+.rail-step.is-active { font-weight: 700; color: var(--accent); }
+.rail-step.is-active::before { color: white; background: var(--accent-fill); }
+.rail-step.is-done::before { content: "✓"; color: var(--running); background: var(--running-soft); }
+
+.stage-guide h3 { margin: 0 0 16px; }
+.stage-guide .mode-cards button { background: var(--surface-2); }
 
 .stage-head {
   display: flex;
@@ -87,106 +98,45 @@
 }
 
 .stage-progress {
-  flex: none;
-  padding: 13px 20px 15px;
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--accent-soft) 48%, var(--surface));
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 28px var(--stage-body-padding);
+  background: linear-gradient(105deg, var(--surface-2), var(--accent-soft));
 }
 
-.stage-progress-summary {
+.progress-ring {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, auto);
-  align-items: start;
-  gap: 16px;
-  margin-bottom: 10px;
+  place-items: center;
+  flex: none;
+  width: 106px;
+  height: 106px;
+  background: conic-gradient(var(--tone, var(--accent)) var(--percent), var(--line) 0);
+  border-radius: 50%;
+}
+
+.progress-ring strong {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  background: var(--surface);
+  border-radius: inherit;
+  font-size: 1.25rem;
+  letter-spacing: -.04em;
 }
 
 .stage-metric {
   display: grid;
-  min-width: 0;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  justify-content: start;
-  gap: 2px 8px;
-}
-
-.stage-metric-label {
-  color: var(--ink-3);
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: .9rem;
+  overflow-wrap: anywhere;
 }
 
 .stage-metric strong {
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
   color: var(--ink);
-  font: 650 0.9375rem/1.25 var(--font-num);
-  white-space: nowrap;
-}
-
-.stage-metric-note {
-  grid-column: 1 / -1;
-  color: var(--ink-2);
-  font-size: 0.75rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.stage-status {
-  display: grid;
-  max-width: 520px;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  justify-content: end;
-  gap: 4px 8px;
-  text-align: right;
-}
-
-.stage-status strong {
-  color: var(--ink);
-  font-size: 0.8125rem;
-}
-
-.stage-status > span:last-child {
-  grid-column: 1 / -1;
-  color: var(--ink-2);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.stage-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ink-3);
-}
-
-.stage-status[data-tone="running"] .stage-status-dot {
-  background: var(--running);
-  box-shadow: 0 0 0 3px var(--running-soft);
-}
-
-.stage-status[data-tone="error"] .stage-status-dot {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px var(--danger-soft);
-}
-
-.stage-status[data-tone="done"] .stage-status-dot {
-  background: var(--done);
-  box-shadow: 0 0 0 3px var(--done-soft);
-}
-
-.stage-ruler {
-  height: 8px;
-  background:
-    repeating-linear-gradient(
-      to right,
-      var(--surface-3) 0 calc(10% - 1px),
-      color-mix(in srgb, var(--line-strong) 65%, transparent) calc(10% - 1px) 10%
-    );
-}
-
-.stage-progress-numbers {
-  margin-top: 7px;
 }
 
 .stage-body {
@@ -434,29 +384,18 @@
   justify-content: flex-end;
 }
 
-.stage-running,
-.stage-guide {
-  max-width: 720px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-2);
+.stage-running {
+  overflow-wrap: anywhere;
 }
 
-.stage-guide {
-  border-style: dashed;
-}
-
-.stage-running h3,
-.stage-guide h3 {
+.stage-running h3 {
   margin: 0 0 7px;
   color: var(--ink);
   font-size: 1rem;
   font-weight: 650;
 }
 
-.stage-running p,
-.stage-guide p {
+.stage-running p {
   margin: 0;
   color: var(--ink-2);
   font-size: 0.875rem;

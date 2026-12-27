@@ -475,3 +475,35 @@ function collapseCatalog() {
   );
   $('#catalog-collapse').title = state.catalogCollapsed ? '展开全部目录' : '收起全部目录';
 }
+
+async function submitCatalogForm(event) {
+  event.preventDefault();
+  if (state.catalogSubmitting) return;
+  const errorBox = $('#catalog-error');
+  errorBox.hidden = true;
+  const ids = [...state.catalogSelection];
+  if (!ids.length) {
+    errorBox.textContent = '至少选择一道题目';
+    errorBox.hidden = false;
+    return;
+  }
+
+  const submit = $('#catalog-start');
+  state.catalogSubmitting = true;
+  submit.disabled = true;
+  try {
+    const taskId = state.catalogTaskId;
+    await api(`/api/tasks/${encodeURIComponent(taskId)}/catalog/choose`, {
+      method: 'POST',
+      body: { task_ids: ids },
+    });
+    await refreshTaskSnapshot(taskId);
+    toast(`已选择 ${ids.length} 道题，开始刷题`, 'success');
+  } catch (error) {
+    errorBox.textContent = error.message;
+    errorBox.hidden = false;
+  } finally {
+    state.catalogSubmitting = false;
+    syncCatalogChecks();
+  }
+}

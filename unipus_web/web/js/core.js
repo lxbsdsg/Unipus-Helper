@@ -38,11 +38,15 @@ const state = {
   tasks: new Map(),
   credentials: [],
   logs: [],
+  logErrors: 0,
   network: [],
+  filteredNetworkCount: 0,
   logFilter: { level: '', query: '' },
   netFilter: { method: '', status: '' },
   addMode: 'new',
+  addIntent: null,
   selectedCredential: null,
+  pendingMode: new Map(),
   pendingRemember: new Map(),
   courseTaskId: null,
   practiceTaskId: null,
@@ -78,7 +82,9 @@ const state = {
   scrollStageOnNextForm: false,
   ws: null,
   reconnectDelay: 1000,
-};// 运行参数保持产品默认值；E2E 通过 window.UNIPUS_UI_TIMING 缩短轮询时间。
+};
+
+// 运行参数保持产品默认值；E2E 通过 window.UNIPUS_UI_TIMING 缩短轮询时间。
 const UI_TIMING = Object.assign(
   {
     durationCoursePollIntervalMs: 1000,

@@ -381,3 +381,18 @@ def test_catalog_endpoints_unknown_task_returns_404():
         client.post("/api/tasks/nope/catalog/choose", json={"task_ids": ["t1"]}).status_code
         == 404
     )
+
+
+def test_invalid_host_is_rejected_without_server_error():
+    response = make_client().get("/", headers={"host": "[invalid"})
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "bad_host"
+
+
+def test_idle_websocket_disconnect_releases_subscription():
+    client = make_client()
+    bus = client.app.state.bus
+    with client.websocket_connect("/ws") as ws:
+        assert ws.receive_json()["type"] == "snapshot"
+        assert len(bus._subscribers) == 1
+    assert not bus._subscribers

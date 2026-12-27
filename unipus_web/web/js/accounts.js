@@ -2,6 +2,14 @@
 
 /* ------------------------------------------------------------ 添加任务 */
 
+function openAddDialog(mode = null, source = 'new') {
+  const choice = MODES.find(item => item.mode === mode);
+  state.addIntent = choice?.mode;
+  $('#add-title').textContent = choice ? '添加任务 · ' + choice.title : '添加任务';
+  setAddMode(source);
+  $('#add-task-dialog').showModal();
+}
+
 function setAddMode(mode) {
   state.addMode = mode;
   $$('.seg').forEach((node) => {
@@ -29,7 +37,7 @@ function renderCredentials() {
   const box = $('#saved-list');
   box.textContent = '';
   state.selectedCredential = null;
-  renderSidebarCounts();
+  setNavCount('credential', state.credentials.length);
 
   if (!state.credentials.length) {
     box.append(el('div', 'saved-empty', '本机还没有保存的账号'));
@@ -37,10 +45,9 @@ function renderCredentials() {
   }
 
   for (const credential of state.credentials) {
-    const item = el('div', 'saved-item');
-    item.setAttribute('role', 'option');
-    item.setAttribute('aria-selected', 'false');
-    item.tabIndex = 0;
+    const row = el('div', 'saved-row');
+    const item = button(null, 'saved-item');
+    item.setAttribute('aria-pressed', 'false');
 
     const mark = el('span', 'radio-mark');
     mark.setAttribute('aria-hidden', 'true');
@@ -66,20 +73,14 @@ function renderCredentials() {
       $$('.saved-item', box).forEach((node) => {
         const selected = node === item;
         node.classList.toggle('is-selected', selected);
-        node.setAttribute('aria-selected', selected ? 'true' : 'false');
+        node.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
     };
 
     item.addEventListener('click', select);
-    item.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        select();
-      }
-    });
-
-    item.append(mark, label, ident, remove);
-    box.append(item);
+    item.append(mark, label, ident);
+    row.append(item, remove);
+    box.append(row);
   }
 }
 
@@ -88,35 +89,52 @@ async function submitAddForm(event) {
   const errorBox = $('#add-error');
   const submit = $('#add-submit');
   errorBox.hidden = true;
+  if (submit.disabled) return;
   submit.disabled = true;
-
+  const mode = state.addIntent;
+  const saved = state.addMode === 'saved';
+  const remember = !saved && $('#add-remember').checked;
+  const body = saved ? { credential_id: state.selectedCredential } : {
+    username: $('#add-username').value.trim(),
+    password: $('#add-password').value,
+  };
   try {
-    if (state.addMode === 'saved') {
-      if (!state.selectedCredential) throw new Error('请选择一个已保存的账号');
-      await api('/api/tasks', {
-        method: 'POST',
-        body: { credential_id: state.selectedCredential },
-      });
-    } else {
-      const username = $('#add-username').value.trim();
-      const password = $('#add-password').value;
-      if (!username || !password) throw new Error('请填写账号和密码');
-      const snapshot = await api('/api/tasks', {
-        method: 'POST',
-        body: { username, password },
-      });
-      if ($('#add-remember').checked) {
-        state.pendingRemember.set(snapshot.id, { username, password });
-      }
-    }
+    if (saved && !body.credential_id) throw new Error('请选择一个已保存的账号');
+    if (!saved && (!body.username || !body.password)) throw new Error('请填写账号和密码');
+    const snapshot = await api('/api/tasks', { method: 'POST', body });
+    const id = snapshot.id;
+    if (remember) state.pendingRemember.set(id, body);
+    if (mode) state.pendingMode.set(id, mode);
+    // WebSocket 可能早于 POST 响应送达，避免用旧快照覆盖登录结果。
+    if (!state.tasks.has(id)) state.tasks.set(id, snapshot);
+    state.stageTaskId = id;
+    state.stageView = 'choose';
+    state.taskQuery = $('#task-search').value = '';
     $('#add-task-dialog').close();
     $('#add-form').reset();
-    toast('任务已添加，正在登录', 'success');
+    renderTasks();
+    handleLogin(state.tasks.get(id));
+    if (state.tasks.get(id)?.status === 'INITIALIZING') await refreshTaskSnapshot(id);
   } catch (error) {
     errorBox.textContent = error.message;
     errorBox.hidden = false;
   } finally {
     submit.disabled = false;
+  }
+}
+
+async function handleLogin(task) {
+  if (task.status === 'INITIALIZING') return;
+  const mode = state.pendingMode.get(task.id);
+  state.pendingMode.delete(task.id);
+  if (task.status !== 'READY') {
+    state.pendingRemember.delete(task.id);
+    return;
+  }
+  // 保存登录态需要 READY，先完成保存再发起时长模式请求。
+  await maybeRemember(task);
+  if (mode && task.id === state.stageTaskId && stageTask()?.status === 'READY' && state.stageView === 'modes') {
+    runTaskAction(task.id, mode);
   }
 }
 
@@ -136,7 +154,7 @@ async function maybeRemember(task) {
       },
     });
     toast('账号已保存到本机', 'success');
-    if (!$('#add-saved').hidden) refreshCredentials();
+    refreshCredentials();
   } catch (error) {
     toast(`保存账号失败：${error.message}`, 'error');
   }
