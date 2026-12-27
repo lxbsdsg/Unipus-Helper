@@ -1,272 +1,222 @@
-# Unipus Helper · Python + Web UI
+<div align="center">
+  <img src="unipus_web/web/mark.svg" width="76" height="76" alt="Unipus Helper">
+  <h1>Unipus Helper</h1>
+  <p><strong>把 U 校园的课程练习与学习时长，收进一个安静的本地工作台。</strong></p>
+  <p>
+    <a href="https://github.com/lxbsdsg/Unipus-Helper/releases/latest"><img src="https://img.shields.io/badge/version-2.0.1-165FEA?style=flat-square" alt="Version 2.0.1"></a>
+    <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D8C58?style=flat-square" alt="MIT License"></a>
+  </p>
+  <p>
+    <a href="https://github.com/lxbsdsg/Unipus-Helper/releases/latest"><strong>下载 Windows 版</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#quick-start"><strong>从源码启动</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#features"><strong>主要功能</strong></a>
+  </p>
+</div>
 
-U校园（新视野大学英语）自动学习工具，采用 **Python + FastAPI + 浏览器 UI** 实现。
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/workspace-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/workspace-light.png">
+    <img src="docs/assets/readme/workspace-light.png" width="920" alt="Unipus Helper 工作台">
+  </picture>
+</p>
 
-> 请只在个人学习场景中使用。不要用于考试、测评或任何要求独立完成的场合。使用前请阅读文末免责声明。
+> 本项目仅面向个人学习。请勿用于考试、测评或任何要求独立完成的场合。
 
----
+<a name="features"></a>
+## 主要功能
 
-## 功能
+| 能力 | 说明 |
+| --- | --- |
+| **刷正确率** | 完成老师布置的必修内容，或加载完整目录后自选未完成题目。支持固定正确率比例与随机区间，目录模式可整选单元、小节并跳过已完成题目。 |
+| **刷时长** | 选择课程与多个学习内容并行计时，每项可设置固定秒数或随机区间。暂停会停止计时，恢复后重新开始。 |
+| **实时工作台** | 多账号任务独立运行，支持开始、暂停、恢复、停止与移除。课程选择、进度和状态在浏览器中即时更新，界面支持深浅色主题。 |
+| **诊断与隐私** | 内置运行日志、网络请求面板和脱敏问题报告。密码不进入浏览器存储，可选保存的凭据会加密存放在本机。 |
 
-- 账号登录（SSO），支持多任务并行。
-- 自动读取课程、教程、必修任务与学习进度。
-- 自动获取答案并提交：单选题、选词填空、填空、阅读、学习生词、简答题、翻译题、观看视频、排序题、写作题。
-- 刷题支持指定正确率比例：固定值（如 1）或随机区间（如 0.7,1）。
-- 刷题入口整合两种方式：默认完成老师勾选的必修任务；也可以加载完整目录，自己勾选未完成题目（支持整选单元/小节，只刷未完成）。
-- 刷时长支持多项练习并行计时，每项可设置固定秒数或随机区间。
-- 任务控制：开始、暂停、恢复、停止、移除。
-- 多课程 / 多教程时在浏览器中选择。
-- 实时日志面板与网络请求面板（方法、状态、耗时、请求/响应详情）。
-- 一键导出脱敏的问题报告（zip）。
-- 深色 / 浅色主题，跟随系统或手动切换。
-- 提交限流（每分钟 5 次）与 0 分自动暂停保护。
-
+<a name="quick-start"></a>
 ## 快速开始
 
-### 环境要求
+### 下载即用
 
-- Python 3.12 或更高版本。
-- Windows 10/11（推荐）、macOS 或 Linux。
+前往 [Releases](https://github.com/lxbsdsg/Unipus-Helper/releases/latest) 下载 `UnipusHelper.exe`，双击运行即可。程序会自动打开浏览器，并保留控制台窗口显示日志；关闭该窗口会停止本地服务。仅支持 Windows。
 
-### 命令行启动（cmd）
+### 从源码启动
 
-在项目目录打开 cmd，执行：
+需要 Python 3.12 或更高版本。以下命令均在项目根目录执行。
 
-```bat
-cd /d C:\Users\12650\Desktop\git
-run.bat
-```
+| 用途 | Windows | macOS / Linux |
+| --- | --- | --- |
+| 启动 Web UI | 双击 `run.bat` | `./run.sh` |
+| 终端备选模式 | 双击 `run-cli.bat` | `./run.sh --cli` |
+| 仅启动服务，不打开浏览器 | `run.bat --no-browser` | `./run.sh --no-browser` |
 
-参数会原样透传给程序，例如只启动服务、不自动打开浏览器：
+启动脚本会自动创建 `.venv` 并安装依赖，默认源不可用时自动改用清华镜像。服务默认监听 `127.0.0.1:8765`，端口被占用时会自动寻找可用端口。
 
-```bat
-run.bat --no-browser
-run.bat --no-browser --port 8765
-```
+首次在 macOS / Linux 运行时，如提示没有执行权限，先执行 `chmod +x run.sh`。
 
-已经装好依赖时，也可以直接调用模块：
-
-```bat
-.venv\Scripts\python.exe -m unipus_web --no-browser
-```
-
-终端会持续显示运行日志；按 `Ctrl+C` 停止服务后，窗口不会立即关闭，方便查看最后的输出。
-
-### cmd 备选模式（--cli）
-
-默认启动 Web UI。如果浏览器不可用，或者你更习惯在终端里操作，可以使用备选模式：
-
-```bat
-run-cli.bat
-```
-
-等价于：
-
-```bat
-run.bat --cli
-```
-
-凭据可以用参数或环境变量提供（不会写入日志）：
-
-```bat
-set UNIPUS_USERNAME=你的账号
-set UNIPUS_PASSWORD=你的密码
-run.bat --cli
-```
-
-有多个课程 / 教程时会列出编号让你选择；加 `--yes` 自动选第一个，适合脚本或重复执行。运行中按 `Ctrl+C` 停止任务。
-
-加载完整目录、自选未完成题目：
-
-```bat
-run.bat --cli --catalog
-```
-
-程序会列出完整目录中尚未完成的题目，输入编号（逗号分隔）选择；输入 `all` 或直接回车选全部。加 `--yes` 或 `--no-prompt` 时自动选全部未完成题目（存在多个课程时仍需 `--yes` 自动选第一个）。
-
-脚本里不想被任何提示阻塞时，加 `--no-prompt`：缺少凭据或遇到多课程会直接返回失败，而不是等待输入。
-
-```bat
-run.bat --cli --no-prompt --yes
-```
-
-### Windows EXE 启动
-
-如果你下载的是发布包，解压后直接双击 `UnipusHelper.exe`。程序会打开浏览器并保留控制台日志窗口；关闭该控制台窗口即可停止服务。
-
-### Windows 双击启动
-
-双击 `run.bat`。脚本会自动创建 `.venv`、安装依赖并启动，浏览器会打开 <http://127.0.0.1:8765/>。
-如果默认 PyPI 源连接失败，脚本会自动改用清华镜像重试一次。
-
-### macOS / Linux
-
-```bash
-chmod +x run.sh
-./run.sh
-```
-
-### 手动启动
+<details>
+<summary><strong>手动安装依赖</strong></summary>
 
 ```bash
 python -m venv .venv
+
 # Windows
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m unipus_web
+
 # macOS / Linux
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m unipus_web
 ```
 
-### 命令行参数
-
-| 参数 | 说明 |
-|---|---|
-| `--port 8765` | 指定端口；被占用时会自动在 8765–8799 之间寻找空闲端口，全部不可用则由系统分配 |
-| `--no-browser` | 不自动打开浏览器 |
-| `--no-multi-question` | 关闭实验性的多小题提交 |
-| `--proxy http://127.0.0.1:7890` | 为 U校园请求设置代理 |
-| `--host 127.0.0.1` | 监听地址，默认只允许本机 |
-| `--cli` | 终端备选模式，不启动 Web UI |
-| `--username` / `--password` | CLI 模式的账号密码 |
-| `--yes` | CLI 模式自动选择第一个课程/教程 |
-| `--catalog` | CLI 模式加载完整目录，自己选择未完成题目 |
-| `--score 1` / `--score 0.7,1` | CLI 刷题正确率比例：固定值或随机区间（也兼容 `100` / `70,100`） |
-| `--no-prompt` | CLI 模式不交互提问；凭据缺失或多课程时直接失败 |
+</details>
 
 ## 使用流程
 
-1. 在「任务总览」点击「添加任务」。也可以在「快捷开始」选好模式，登录后直接进入设置。
-2. 输入 U 校园账号密码，或选择「已保存账号」。勾选「登录成功后保存到本机」后，下次可以复用加密的登录态。
-3. 选择「刷正确率」时，先选「老师布置的必修」或「全目录自选题目」，再填写正确率比例。全目录模式可以勾选单元、小节或单道未完成题目。
-4. 选择「刷时长」时，按提示选择课程、教程和计时内容，填写每项时长（秒）。
-5. 在任务列表中切换账号，查看进度或暂停任务。遇到问题可从桌面侧栏或手机底部导航打开「运行日志」和「网络请求」。
+1. 点击「添加任务」，输入 U 校园账号，或选择「已保存账号」。勾选保存后，凭据与登录态会加密存放在本机。
+2. 选择「刷正确率」或「刷时长」。
+3. 按界面选择课程、教程、题目范围或计时内容。正确率可填 `1` 或 `0.7,1`，每项时长可填 `30` 或 `10,30`。
+4. 在「任务总览」查看进度，按需暂停、恢复或停止。遇到问题时打开「运行日志」「网络请求」，或导出问题报告。
 
-## 安全设计
+<details>
+<summary><strong>终端备选模式与常用参数</strong></summary>
 
-- 服务默认只监听 `127.0.0.1`，不对外网开放。
-- 校验 `Host` 头，拒绝非本机来源，降低 DNS rebinding 风险。
-- 密码不会写入日志、网络面板、问题报告或浏览器 `localStorage`。
-- 「已保存账号」优先由服务端恢复加密登录态；登录态失效时才解密密码重新登录。
-- 密码与登录态不会发送到浏览器；Windows 上使用 DPAPI 加密，仅当前系统用户可解密。
-- 报告导出会自动剔除登录请求、用户信息请求和学习进度请求，并脱敏账号、姓名、手机号、Cookie、Authorization 和密码字段。
+终端模式适合无浏览器环境或脚本调用。凭据可通过参数或环境变量提供，不会写入日志。
+
+```bat
+set UNIPUS_USERNAME=你的账号
+set UNIPUS_PASSWORD=你的密码
+run-cli.bat
+```
+
+```bat
+run-cli.bat --yes
+run-cli.bat --catalog --score 0.7,1
+run-cli.bat --no-prompt --yes
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `--port 8765` | 指定端口；不可用时自动改用其他空闲端口 |
+| `--no-browser` | 启动服务但不自动打开浏览器 |
+| `--proxy http://127.0.0.1:7890` | 为 U 校园请求设置代理 |
+| `--host 127.0.0.1` | 指定监听地址，默认仅允许本机访问 |
+| `--no-multi-question` | 关闭实验性的多小题提交 |
+| `--cli` | 不启动 Web UI，直接在终端运行 |
+| `--yes` | CLI 模式自动选择第一个课程或教程 |
+| `--catalog` | CLI 模式加载完整目录并选择未完成题目 |
+| `--score 1` / `--score 0.7,1` | 设置固定或随机正确率比例 |
+| `--no-prompt` | 不等待交互输入；缺少凭据或需要选择时直接退出 |
+
+</details>
+
+## 本地与安全
+
+- **只监听本机** 服务默认绑定 `127.0.0.1`，并校验 `Host` 头，拒绝非本机来源访问。
+- **凭据可选保存** 默认不落盘。选择保存时，Windows 使用 DPAPI 加密，其他系统使用 AES-GCM 与本地随机密钥；密码不会进入日志、网络面板、问题报告或浏览器 `localStorage`。
+- **报告自动脱敏** 导出的 zip 会剔除登录、用户信息与学习进度请求，并脱敏账号、姓名、手机号、Cookie、Authorization 和密码字段。
+- **任务保护** 刷题提交限制为每个任务每分钟 5 次。客观题得到 0 分时任务会自动暂停，避免连续提交异常。
 
 ## 已知限制
 
-- **多小题提交是实验性功能。** 该路径尚未在真实账号上验证，默认开启，可通过 `--no-multi-question` 关闭。
-- **指定得分通过“答对/答错比例”实现，而不是直接改评分字段。** 实测 U校园会按提交答案重新判分；该功能目前对单选、选词填空、排序等客观题较可靠，主观题、写作、翻译仍可能不受控，遇到这些题型请改回 100。
-- 不支持 `review & check`、评论 / 讨论、上传文件、多选题；遇到这些题型会跳过，并在日志中记录原因。
-- 不处理登录验证码。已保存账号会优先复用加密登录态来减少触发频率；一旦服务端仍要求验证码，只能等待风控解除后在网页或本工具重新登录成功。
-- 刷时长已按官方课程计时协议上报；平台统计可能有延迟，任务内进度表示本次本地累计时长，不代表平台后台立即显示相同数值。
-- `video-popup` 视频弹题会提交官方的观看进度标记，但不会生成真实观看时长；服务端写入进度有延迟，程序会短暂等待并复查。若仍未记录完成，任务会标记为跳过并提示完整播放视频，而不是误报为已刷完。
-- 全目录刷题会按单元读取任务时间窗，时间窗外或未开放的任务会被跳过。
-- 全目录刷题的完成状态需要逐单元查询；状态获取失败的单元会标记为「状态未知」，其中的题目不会被选中提交。
-- 课程是否在有效期内、任务是否开放，取决于 U校园服务端；程序只做基础时间窗判断。
-- 未编写联网集成测试。仓库提供只读冒烟脚本，可用自己的账号验证登录链路。
-
-### 只读冒烟脚本
-
-```bash
-# Windows
-set UNIPUS_USERNAME=你的账号
-set UNIPUS_PASSWORD=你的密码
-.venv\Scripts\python.exe scripts\smoke_login.py
-
-# macOS / Linux
-UNIPUS_USERNAME=... UNIPUS_PASSWORD=... .venv/bin/python scripts/smoke_login.py
-```
-
-脚本只执行「登录 + 拉取课程列表」，不会提交任何答案。
+| 项目 | 当前行为 |
+| --- | --- |
+| 多小题提交 | 属于实验性功能，默认开启，可用 `--no-multi-question` 关闭。 |
+| 指定得分 | 通过答对与答错比例实现，不直接修改评分字段。单选、选词填空、排序等客观题较可靠；写作、翻译等主观题可能不受控，遇到问题时请改回 `1`。 |
+| 不支持的题型 | `review & check`、评论与讨论、文件上传、多选题会被跳过，并在日志中记录原因。 |
+| 登录验证码 | 不处理验证码。已保存账号优先复用加密登录态；服务端要求验证码时，需要等待风控解除后在官方页面或本工具重新登录。 |
+| 时长统计 | 本地进度表示本次任务累计时长，U 校园后台统计可能有延迟。暂停会发送停止请求，恢复后重新开始计时。 |
+| 视频弹题 | 会提交官方观看进度标记并回查结果；若服务端仍未记录完成，任务会标记为跳过，需要完整播放视频后重试。 |
+| 全目录模式 | 只选择时间窗内且状态为未完成的题目。状态获取失败的单元会标记为未知，不会提交其中题目。 |
+| 联网验证 | 仓库不包含联网集成测试，只提供登录与拉取课程列表的只读冒烟脚本。 |
 
 ## 常见问题
 
-**双击 `run.bat` 没反应？**
-确认已安装 Python 3.12+ 并加入 PATH。可以在命令行运行 `python --version` 检查。
+<details>
+<summary><strong>双击 <code>run.bat</code> 没有反应？</strong></summary>
 
-**无法启动，或提示端口不可用？**
-程序会依次尝试 8765–8799；若端口被其他程序占用，或整段端口被 Windows（Hyper-V/WSL）保留，程序会自动改用系统分配的空闲端口，无需手动处理。也可以用 `--port` 指定其他端口。
+确认已安装 Python 3.12 或更高版本并加入 `PATH`。可以在终端执行 `python --version` 检查。
 
-**任务显示「已完成」但必修知识点没全部完成？**
-不支持的题型会被跳过。打开日志面板搜索「skipped」查看具体原因，或到 U校园网页手动完成。
+</details>
 
-**视频弹题在网页上要看完视频才出现，脚本为什么不再直接算完成？**
-U校园会单独校验视频弹题的观看进度。程序现在会携带官方进度标记提交，并在提交后回查单元进度；若服务端仍未记录完成，会提示完整播放视频后重试。
+<details>
+<summary><strong>提示端口不可用？</strong></summary>
 
-**提示「本次得分为 0，已自动暂停」？**
-说明该题的提交逻辑可能不适用于当前题型，或服务端判分逻辑变化。请到 U校园后台核对该题后，在界面中手动恢复；若反复出现，请导出报告反馈。
+程序会依次尝试 `8765–8799`，整段端口被占用或被 Windows 保留时会自动改用系统分配的空闲端口。也可以使用 `--port` 指定其他端口。
 
-**密码保存在哪里？**
-默认在用户目录的 `.unipus_helper/credentials.dat`，Windows 下由 DPAPI 加密；文件同时保存密码、Cookie 与登录结果。可通过环境变量 `UNIPUS_DATA_DIR` 修改目录。
+</details>
 
+<details>
+<summary><strong>任务已完成，但必修内容没有全部完成？</strong></summary>
+
+不支持的题型会被跳过。打开日志面板搜索 `skipped` 查看具体原因，或到 U 校园网页手动完成。
+
+</details>
+
+<details>
+<summary><strong>提示「本次得分为 0，已自动暂停」？</strong></summary>
+
+当前题型可能不适用该提交路径，或服务端判分逻辑已经变化。请在 U 校园页面核对该题，确认后手动恢复；若反复出现，请导出问题报告反馈。
+
+</details>
+
+<details>
+<summary><strong>保存的账号在哪里？</strong></summary>
+
+默认保存在用户目录的 `.unipus_helper/credentials.dat`，Windows 下由 DPAPI 加密。可通过环境变量 `UNIPUS_DATA_DIR` 修改数据目录。
+
+</details>
+
+<a name="development"></a>
 ## 开发
 
+技术栈为 Python 3.12+、FastAPI、Uvicorn、httpx、BeautifulSoup、cryptography、websockets，以及无需构建步骤的原生 HTML / CSS / JavaScript。
+
 ```bash
-.venv/Scripts/python.exe -m pytest        # Windows
-.venv/bin/python -m pytest                # macOS / Linux
+# 离线测试
+.venv\Scripts\python.exe -m pytest
+
+# 安装 Playwright 后运行浏览器测试
+.venv\Scripts\python.exe -m pytest -m e2e
 ```
 
-常规测试覆盖加密与 JWT、答案解密、HTML 转文本、课程树、单元进度、答案抽取、提交体、凭据存储、状态机、学习流程、全目录刷题（目录合并与自选提交）、任务管理器、报告脱敏、网络日志脱敏、事件总线、日志缓冲、端口探测、HTTP 客户端、HTTP API、CLI 模式、全局配置、数据模型、冒烟脚本、前端契约。测试使用模拟数据，无需真实账号。
+只读登录冒烟脚本只执行「登录 + 拉取课程列表」，不会提交答案。
 
-安装 Playwright 后，可用 `python -m pytest -m e2e` 运行浏览器测试。设置 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 可指定本机 Chrome 可执行文件。
-
-### 目录结构
-
+```bat
+set UNIPUS_USERNAME=你的账号
+set UNIPUS_PASSWORD=你的密码
+.venv\Scripts\python.exe scripts\smoke_login.py
 ```
+
+<details>
+<summary><strong>目录结构</strong></summary>
+
+```text
 unipus_web/
-├── app.py                # FastAPI 组装、静态文件、Host 校验与异常处理
-├── routes/
-│   ├── tasks.py          # 任务、课程与练习选择
-│   ├── credentials.py    # 本机账号管理
-│   ├── diagnostics.py    # 日志、网络记录与报告
-│   └── stream.py         # WebSocket 快照与事件订阅
-├── __main__.py           # CLI 与端口探测
-├── cli.py                # 终端备选模式（--cli）：登录、选课、全目录自选
-├── config.py             # 域名、常量、数据目录
-├── crypto.py             # JWT、AES 解密、HTML → 文本、字符清洗
+├── app.py                # FastAPI 组装、静态资源、Host 校验与异常处理
+├── routes/               # 任务、账号、诊断与 WebSocket 事件接口
+├── api/                  # U 校园 HTTP 客户端与异常类型
+├── core/                 # 课程树、答案、提交、刷题、计时、状态机与报告
+├── web/
+│   ├── index.html
+│   ├── style.css         # 主题令牌与基础样式
+│   ├── css/              # 导航、控件、工作台、目录、诊断与响应式布局
+│   ├── js/               # 任务、目录、账号、设置与实时事件模块
+│   └── *.svg             # 本地图标与插画
+├── __main__.py           # Web 启动与端口探测
+├── cli.py                # 终端备选模式
 ├── credentials.py        # DPAPI / AES-GCM 凭据存储
-├── events.py             # 线程 → asyncio 事件总线
-├── logging_setup.py      # 内存日志缓冲
 ├── network_log.py        # 网络请求录制与脱敏
-├── models.py             # 数据模型与宽松取值
-├── api/
-│   ├── client.py         # U校园 HTTP 客户端
-│   └── errors.py         # 异常层级
-├── core/
-│   ├── course_detail.py  # 课程树解析
-│   ├── unit_situation.py # 单元进度解析
-│   ├── duration.py       # 课程学习时长计时
-│   ├── answer.py         # 答案解析
-│   ├── submit.py         # 提交体构造
-│   ├── task.py           # 任务状态机
-│   ├── learn.py          # 学习主流程
-│   ├── manager.py        # 任务管理器
-│   └── reporter.py       # 报告导出
-└── web/
-    ├── index.html
-    ├── style.css         # 主题颜色与基础样式
-    ├── css/              # 导航、控件、工作区、目录、诊断与响应式布局
-    ├── js/               # app.js 启动，按任务、设置、目录、账号和实时事件分工
-    └── *.svg             # 本地插画与图标
+└── events.py             # 工作线程到 asyncio 的事件总线
 ```
 
-## 健壮性设计
+</details>
 
-- 多小题每题独立解析和提交，答案互不污染。
-- 题型索引越界时回落到最后一个已知题型，不中断任务。
-- 单元进度缺少节点时跳过并记录警告。
-- 任务时间表优先读取 `strategies` 层级，回退到叶子节点，时间窗校验实际生效。
-- 课程资源列表为空时任务进入 ERROR，并给出可读描述。
-- generation token 保证停止后立即重启只有一个线程写入任务。
-- 报告扩展名与实际格式统一为 `.zip`。
-- 报告脱敏覆盖用户名中的 `-` 等特殊字符。
-- 刷时长任务使用独立计时连接；暂停会发送停止请求，恢复后重新开始，避免平台继续累计。
-- 刷时长连接按官方 Engine.IO 心跳保活，并携带命名空间身份参数，长时间运行不会因空闲被服务端断开。
-- 所有网络请求都在后台线程执行，不阻塞界面或请求处理。
-- 提交响应缺失或为字符串编码时按失败处理。
-- 后端返回非 JSON / 5xx 时给出可读错误。
-
-更多设计与实施细节见 `docs/superpowers/`。
+更多状态机、接口契约与边界约定见 [设计说明](docs/superpowers/specs/2026-10-21-unipus-web-design.md)。
 
 ## 免责声明
 
-本项目仅供学习与研究使用，完全开源。使用本程序产生的一切后果由使用者自行承担，与作者无关。请勿用于任何牟利或商业用途，请勿在考试、测评等要求独立完成的严肃场合使用。请遵守所在学校的规定与 U校园的服务条款。
+本项目仅供学习与研究使用，完全开源。使用本程序产生的一切后果由使用者自行承担，与作者无关。请勿用于任何牟利或商业用途，请勿在考试、测评等要求独立完成的场合使用。请遵守所在学校的规定与 U 校园的服务条款。
