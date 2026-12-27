@@ -3,12 +3,12 @@
   <h1>Unipus Helper</h1>
   <p><strong>把 U 校园的课程练习与学习时长，收进一个安静的本地工作台。</strong></p>
   <p>
-    <a href="https://github.com/lxbsdsg/Unipus-Helper/releases/latest"><img src="https://img.shields.io/badge/version-2.0.1-165FEA?style=flat-square" alt="Version 2.0.1"></a>
+    <a href="https://github.com/lxbsdsg/Unipus-Helper/releases/latest"><img src="https://img.shields.io/badge/version-2.1.0-165FEA?style=flat-square" alt="Version 2.1.0"></a>
     <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D8C58?style=flat-square" alt="MIT License"></a>
   </p>
   <p>
-    <a href="https://github.com/lxbsdsg/Unipus-Helper/releases/latest"><strong>下载 Windows 版</strong></a>
+    <a href="https://github.com/lxbsdsg/Unipus-Helper/releases/latest/download/UnipusHelper.exe"><strong>下载 Windows 版</strong></a>
     &nbsp;·&nbsp;
     <a href="#quick-start"><strong>从源码启动</strong></a>
     &nbsp;·&nbsp;
@@ -54,6 +54,8 @@
 | 仅启动服务，不打开浏览器 | `run.bat --no-browser` | `./run.sh --no-browser` |
 
 启动脚本会自动创建 `.venv` 并安装依赖，默认源不可用时自动改用清华镜像。服务默认监听 `127.0.0.1:8765`，端口被占用时会自动寻找可用端口。
+
+命令行启动时可追加 `--no-browser` 等参数；按 `Ctrl+C` 停止服务。
 
 首次在 macOS / Linux 运行时，如提示没有执行权限，先执行 `chmod +x run.sh`。
 
