@@ -1,115 +1,62 @@
 'use strict';
 
-/* ------------------------------------------------------------ 抽屉 */
-
-function openDrawer(tab) {
-  $$('[data-nav]').forEach((node) => {
+function setNavigation(tab) {
+  for (const node of $$('[data-nav]')) {
     const active = node.dataset.nav === tab;
     node.classList.toggle('is-active', active);
     if (active) node.setAttribute('aria-current', 'page');
     else node.removeAttribute('aria-current');
-  });
-  $('#debug-drawer').classList.add('is-open');
-  $('#debug-drawer').setAttribute('aria-hidden', 'false');
-  $('#drawer-backdrop').hidden = false;
-  selectTab(tab);
-  $('#debug-close').focus();
+  }
 }
 
-function closeDrawer() {
-  $('#debug-drawer').classList.remove('is-open');
-  $('#debug-drawer').setAttribute('aria-hidden', 'true');
-  $('#drawer-backdrop').hidden = true;
-  const current = $('[data-nav][aria-current="page"]');
-  if (current && current.dataset.nav !== 'tasks') {
-    $$('[data-nav]').forEach((node) => {
-      const active = node.dataset.nav === 'tasks';
-      node.classList.toggle('is-active', active);
-      if (active) node.setAttribute('aria-current', 'page');
-      else node.removeAttribute('aria-current');
-    });
+function openNavigation(tab) {
+  if (tab === 'accounts') {
+    setNavigation(tab);
+    openAddDialog(null, 'saved');
+  } else if (tab === 'tasks') {
+    window.scrollTo({ top: 0 });
+    $('#main').focus({ preventScroll: true });
+  } else {
+    $('#debug-drawer').showModal();
+    selectTab(tab);
+    $('#debug-close').focus();
   }
-  $('#page-label').textContent = '任务总览';
-  $('#workspace-title').textContent = '任务总览';
-  $('#workspace-description').textContent = '统一管理课程任务与学习进度';
 }
 
 function selectTab(tab) {
-  $$('.tab').forEach((node) => {
+  setNavigation(tab);
+  for (const node of $$('.tab')) {
     const active = node.dataset.tab === tab;
     node.classList.toggle('is-active', active);
-    node.setAttribute('aria-selected', active ? 'true' : 'false');
-  });
+    node.setAttribute('aria-selected', String(active));
+  }
   $('#panel-logs').hidden = tab !== 'logs';
   $('#panel-network').hidden = tab !== 'network';
   if (tab === 'logs') renderLogs();
   if (tab === 'network') renderNetwork();
 }
 
-function openNavigation(tab) {
-  $$('[data-nav]').forEach((node) => {
-    const active = node.dataset.nav === tab;
-    node.classList.toggle('is-active', active);
-    if (active) node.setAttribute('aria-current', 'page');
-    else node.removeAttribute('aria-current');
+function setNavCount(key, total) {
+  const node = $('#' + key + '-nav-count');
+  node.hidden = !total;
+  node.textContent = total > 99 ? '99+' : String(total);
+}
+
+function bindTabKeys(group) {
+  const tabs = $$('[role="tab"]', group);
+  group.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = tabs.indexOf(event.target) + (event.key === 'ArrowRight' ? 1 : -1);
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? -1 : next % tabs.length;
+    tabs.at(index).focus();
+    tabs.at(index).click();
   });
-  if (tab === 'logs' || tab === 'network') {
-    openDrawer(tab);
-    return;
-  }
-  if (tab === 'accounts') {
-    toggleSidebarAccounts();
-    return;
-  }
-  $('#page-label').textContent = '任务总览';
-  $('#workspace-title').textContent = '任务总览';
-  $('#workspace-description').textContent = '统一管理课程任务与学习进度';
 }
-
-function toggleSidebarAccounts() {
-  const box = $('#sidebar-accounts');
-  if (!box) return;
-  const willOpen = box.hidden;
-  box.hidden = !willOpen;
-  if (willOpen) renderSidebarAccounts();
-}
-
-function renderSidebarAccounts() {
-  const box = $('#sidebar-accounts');
-  if (!box) return;
-  box.textContent = '';
-  if (!state.credentials.length) {
-    box.append(el('p', 'sidebar-account-empty', '还没有保存的账号'));
-    return;
-  }
-  for (const credential of state.credentials) {
-    const row = el('div', 'sidebar-account');
-    row.append(el('span', 'sidebar-account-name', credential.label ? `${credential.label} · ${credential.username}` : credential.username));
-    const remove = button('×', 'icon-btn sidebar-account-remove', async (event) => {
-      event.stopPropagation();
-      const confirmed = await confirmAction('删除已保存账号', `将删除 ${credential.username} 的本地凭据。`, '删除');
-      if (!confirmed) return;
-      try {
-        await api(`/api/credentials/${encodeURIComponent(credential.id)}`, { method: 'DELETE' });
-        state.credentials = state.credentials.filter((item) => item.id !== credential.id);
-        renderSidebarAccounts();
-        renderSidebarCounts();
-        if (!$('#add-saved').hidden) renderCredentials();
-      } catch (error) {
-        toast(error.message, 'error');
-      }
-    });
-    remove.setAttribute('aria-label', `删除 ${credential.username}`);
-    row.append(remove);
-    box.append(row);
-  }
-}
-
-/* ------------------------------------------------------------ 主题 */
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem('theme', theme);
+  $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg-grouped').trim();
   $('#theme-toggle').setAttribute(
     'aria-label',
     theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'

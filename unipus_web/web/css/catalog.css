@@ -1,13 +1,5 @@
 /* Full catalog selection workbench */
 
-.workspace-shell:has(.stage-body > #catalog-form) {
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-}
-
-.workspace-shell:has(.stage-body > #catalog-form) .context-sidebar {
-  display: none;
-}
-
 .stage-form-catalog .catalog-workbench {
   min-height: 450px;
   flex: 1;

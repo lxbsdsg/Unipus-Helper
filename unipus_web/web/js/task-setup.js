@@ -15,6 +15,7 @@ function openPracticeSetup(taskId, options = {}) {
 }
 
 function updatePracticeHint() {
+  if (stageTask()) renderSteps(stageTask());
   const catalog = $('input[name="practice-mode"]:checked').value === 'catalog';
   $('#practice-submit').textContent = catalog ? '加载课程与目录' : '开始必修任务';
   $('#practice-hint').textContent = catalog
@@ -608,4 +609,36 @@ function updateCourseSelection() {
     ? '确认教程后，继续选择要累计时长的学习内容。'
     : mode === 'catalog' ? '选择教程后，继续从目录勾选题目。' : '确认后将开始学习该教程中未完成的必修内容。';
   $('#course-error').hidden = true;
+}
+
+async function submitCourseForm(event) {
+  event.preventDefault();
+  if (state.courseSubmitting) return;
+  const taskId = state.courseTaskId;
+  const selection = state.courseSelection;
+  const errorBox = $('#course-error');
+  if (!selection.course || !selection.resource) {
+    errorBox.textContent = '请选择课程和教程';
+    errorBox.hidden = false;
+    return;
+  }
+  const submit = $('#course-submit');
+  state.courseSubmitting = true;
+  submit.disabled = true;
+  try {
+    await api(`/api/tasks/${encodeURIComponent(taskId)}/choose`, {
+      method: 'POST',
+      body: {
+        course_id: selection.course.id,
+        resource_id: selection.resource.id,
+      },
+    });
+    await refreshTaskSnapshot(taskId);
+  } catch (error) {
+    errorBox.textContent = error.message;
+    errorBox.hidden = false;
+  } finally {
+    state.courseSubmitting = false;
+    updateCourseSelection();
+  }
 }

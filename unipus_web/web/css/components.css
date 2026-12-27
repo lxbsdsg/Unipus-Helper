@@ -8,7 +8,7 @@
   gap: 7px;
   padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 999px;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
@@ -30,7 +30,10 @@
 }
 
 .btn:disabled {
-  opacity: 0.46;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  border-color: var(--line);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
@@ -76,7 +79,7 @@
 .btn-sm {
   min-height: 32px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 0.75rem;
 }
 
@@ -105,7 +108,7 @@
   padding: 0;
   place-items: center;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--ink-2);
   cursor: pointer;
@@ -141,13 +144,13 @@
 
 .search-control {
   display: flex;
-  min-width: 220px;
+  min-width: 0;
   height: 38px;
   align-items: center;
   gap: 8px;
   padding: 0 11px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   transition: border-color var(--motion-standard), box-shadow var(--motion-standard),
     background var(--motion-standard);
@@ -253,7 +256,7 @@
   inset: 0 auto 0 0;
   border-radius: inherit;
   background: var(--tone, var(--accent));
-  transition: width 320ms var(--motion-standard);
+  transition: width var(--motion-standard);
 }
 
 .progress-numbers {
@@ -274,61 +277,6 @@
 .progress-numbers .pct {
   margin-left: auto;
   color: var(--ink-2);
-}
-
-.empty {
-  padding: 44px 22px 40px;
-  text-align: center;
-}
-
-.empty-icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  margin: 0 auto 12px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: var(--ink-3);
-}
-
-.empty-icon svg {
-  width: 21px;
-  height: 21px;
-}
-
-.empty-icon-large {
-  width: 54px;
-  height: 54px;
-  margin-bottom: 16px;
-  border-radius: 16px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-}
-
-.empty-icon-large svg {
-  width: 25px;
-  height: 25px;
-}
-
-.empty-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 650;
-}
-
-.empty-copy {
-  max-width: 420px;
-  margin: 7px auto 16px;
-  color: var(--ink-2);
-  font-size: 0.8125rem;
-  line-height: 1.55;
-}
-
-.empty-compact {
-  padding: 24px 14px;
 }
 
 .check {
@@ -368,7 +316,7 @@
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   outline: 0;
   background: var(--surface-2);
   color: var(--ink);
@@ -411,7 +359,7 @@
 .selection-summary {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-size: 0.8125rem;
@@ -425,7 +373,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  border-radius: 18px;
+  border-radius: 24px;
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-dialog);
@@ -449,7 +397,7 @@
   max-height: calc(100vh - 34px);
   flex-direction: column;
   gap: 15px;
-  padding: 22px;
+  padding: 25px;
   overflow-y: auto;
 }
 
@@ -504,7 +452,7 @@
   gap: 3px;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-2);
 }
 
@@ -542,15 +490,23 @@
   overflow-y: auto;
 }
 
+.saved-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
 .saved-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
   min-height: 48px;
   padding: 8px 9px 8px 11px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-2);
   cursor: pointer;
   transition: border-color var(--motion-standard), background var(--motion-standard);
@@ -584,7 +540,7 @@
 .saved-empty {
   padding: 20px 14px;
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--ink-3);
   font-size: 0.8125rem;
   text-align: center;
@@ -775,7 +731,7 @@
   gap: 12px;
   padding: 14px;
   border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--danger-soft);
   color: var(--danger);
   font-size: 0.8125rem;

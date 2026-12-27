@@ -1,6 +1,6 @@
 /* Diagnostics drawer, logs, and network inspector */
 
-.drawer-backdrop {
+.drawer::backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -14,25 +14,29 @@
   z-index: 70;
   display: flex;
   width: min(580px, 100vw);
-  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  color: var(--ink);
+  border: 0;
   flex-direction: column;
   border-left: 1px solid var(--line-strong);
   background: var(--surface);
   box-shadow: -18px 0 52px rgba(9, 18, 14, 0.24);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(102%);
-  visibility: hidden;
-  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease,
-    visibility 0s linear 260ms;
 }
 
-.drawer.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(0);
-  visibility: visible;
-  transition-delay: 0s;
+.drawer:not([open]) {
+  display: none;
+}
+
+.drawer[open] {
+  animation: slide-in 260ms ease-out;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
 }
 
 .drawer-head {
@@ -306,3 +310,15 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.log-list:empty::after,
+.network-list:empty::after {
+  display: block;
+  padding: 36px 16px;
+  text-align: center;
+  font-size: .875rem;
+  color: var(--ink-3);
+}
+
+.log-list:empty::after { content: "暂无匹配的日志"; }
+.network-list:empty::after { content: "暂无匹配的网络请求"; }

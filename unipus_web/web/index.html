@@ -2,10 +2,10 @@
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f3f5f2">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230a7c69'/%3E%3Cpath d='M10.5 8.5v8.2a5.5 5.5 0 0 0 11 0V8.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#f6f8fd">
+  <link rel="icon" href="/static/mark.svg">
   <title>Unipus Helper</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/css/shell.css">
@@ -19,200 +19,115 @@
   <a class="skip-link" href="#main">跳到主内容</a>
 
   <div class="workspace-shell">
-    <aside class="sidebar" aria-label="任务与工作台导航">
+    <aside class="sidebar" aria-label="工作台">
       <div class="brand">
-        <a class="brand-mark" href="https://github.com/lxbsdsg/Unipus-Helper" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 Unipus Helper 项目地址" title="在新标签页打开项目地址">U</a>
-        <span class="brand-text">
-          <span class="brand-name">Unipus Helper</span>
-          <span class="brand-sub">本地学习工作台</span>
-        </span>
-        <span id="conn-status" class="conn conn-compact" data-state="connecting" role="status" aria-label="本地服务连接状态">
-          <span class="conn-dot" aria-hidden="true"></span>
-          <span id="conn-label">连接中</span>
-        </span>
+        <img src="/static/mark.svg" alt="" width="40" height="40">
+        <strong>Unipus Helper</strong>
       </div>
-
-      <div class="sidebar-primary">
-        <button id="rail-add-task" class="btn btn-primary sidebar-add" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <span>添加任务</span>
+      <nav class="primary-nav" aria-label="工作台导航">
+        <button class="nav-item" type="button" data-nav="tasks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h6v7H3.5v-6zM14 3.5h6.5v7H14zM3.5 14H10v6.5H3.5zM14 14h6.5v6.5H14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>任务总览</span>
         </button>
-      </div>
+        <button class="nav-item" type="button" data-nav="accounts">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20a8.5 6 0 0 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>已保存账号</span><span id="credential-nav-count" class="nav-count" hidden></span>
+        </button>
+        <button class="nav-item" type="button" data-nav="logs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 8h8M8 12h8M8 16h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>运行日志</span><span id="log-nav-count" class="nav-count" hidden></span>
+        </button>
+        <button class="nav-item" type="button" data-nav="network">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2q-8 10 0 20 8-10 0-20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>网络请求</span><span id="net-nav-count" class="nav-count" hidden></span>
+        </button>
+      </nav>
 
       <section class="task-browser" aria-labelledby="tasks-heading">
         <header class="rail-head">
-          <div>
-            <h2 id="tasks-heading">任务</h2>
-            <p id="task-summary" class="section-meta">0 个任务</p>
-          </div>
+          <h2 id="tasks-heading">我的任务 <span id="task-summary"></span></h2>
+          <button id="rail-add-task" class="icon-btn" type="button" aria-label="添加任务" title="添加任务"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
         </header>
-
         <label class="search-control rail-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.2 16.2 21 21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input id="task-search" type="search" aria-label="搜索任务" placeholder="搜索任务、用户或账号">
+          <input id="task-search" type="search" aria-label="搜索任务" placeholder="搜索任务或账号">
         </label>
 
-        <div id="task-list" class="rail-task-list" aria-live="polite"></div>
-
-        <div id="empty-state" class="empty rail-empty">
-          <span class="empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M7 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 9.5h7M8.5 13h5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </span>
-          <p class="empty-title">还没有任务</p>
-          <p class="empty-copy">登录 U校园账号后，任务会出现在这里。</p>
-          <button id="add-task-empty" class="btn btn-ghost" type="button">添加第一个任务</button>
+        <div id="task-list" class="rail-task-list"></div>
+        <div id="empty-state" class="rail-empty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3.5-8h11L21 13v6H3zM3 13h5l2 2h4l2-2h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <p>暂无任务</p>
         </div>
-
-        <div id="task-search-empty" class="empty empty-compact" hidden>
-          <p class="empty-title">没有匹配的任务</p>
-          <p class="empty-copy">换一个关键词试试。</p>
-        </div>
+        <p id="task-search-empty" class="rail-empty" hidden>没有匹配的任务</p>
       </section>
-
-      <section class="mode-picker" aria-label="任务模式与流程">
-        <p class="rail-label">当前流程</p>
-        <div id="mode-options" class="mode-options" role="group" aria-label="任务模式"></div>
-      </section>
-
-      <nav class="primary-nav" aria-label="工作台导航">
-        <p class="nav-label">工作区</p>
-        <button class="nav-item is-active" type="button" data-nav="tasks" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>任务总览</span>
-        </button>
-        <button class="nav-item" type="button" data-nav="logs">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v11H5zM8 10l2 2-2 2M12.5 14h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>运行日志</span>
-          <span class="nav-count" id="log-nav-count">0</span>
-        </button>
-        <button class="nav-item" type="button" data-nav="network">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m7.8 11.2 8.4-4.2M7.8 12.8l8.4 4.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-          <span>网络请求</span>
-          <span class="nav-count" id="net-nav-count">0</span>
-        </button>
-
-        <p class="nav-label nav-label-spaced">账号</p>
-        <button class="nav-item" type="button" data-nav="accounts">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c.8-3.3 3.2-5 6.5-5s5.7 1.7 6.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span>已保存账号</span>
-          <span class="nav-count" id="credential-nav-count">0</span>
-        </button>
-        <div id="sidebar-accounts" class="sidebar-accounts" hidden></div>
-      </nav>
 
       <div class="sidebar-foot">
-        <div class="service-state">
-          <span class="service-kicker">本机服务</span>
-          <span class="service-caption">数据仅在本机处理</span>
-        </div>
-        <div class="sidebar-actions">
-          <button id="report-open" class="icon-btn" type="button" aria-label="生成问题报告" title="生成问题报告">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深色模式" title="切换外观">
-            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M19.3 4.7l-1.6 1.6M6.3 17.7l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 15.2A8.1 8.1 0 0 1 9.1 5a8.4 8.4 0 1 0 2.2 14.9 8.4 8.4 0 0 0 8-4.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
+        <button id="report-open" aria-label="生成问题报告" class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 1 1 1h14q1 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>生成问题报告</span>
+        </button>
+        <a class="nav-item" href="https://github.com/lxbsdsg/Unipus-Helper" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开项目主页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>项目主页</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </a>
       </div>
     </aside>
 
     <div class="workspace">
       <header class="workspace-head">
-        <div class="workspace-heading">
-          <div class="breadcrumb"><span>本地学习台</span><span aria-hidden="true">/</span><strong id="page-label">任务总览</strong></div>
-          <div class="workspace-title-line">
-            <h1 id="workspace-title">任务总览</h1>
-            <p id="workspace-description">统一管理课程任务与学习进度</p>
-          </div>
-        </div>
-        <div class="workspace-head-actions">
-          <button id="debug-open" class="btn btn-ghost" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v11H5zM8 10l2 2-2 2M12.5 14h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>运行诊断</span>
-          </button>
-          <button id="add-task" class="btn btn-primary" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <span>添加任务</span>
-          </button>
-        </div>
+        <h1>任务总览</h1>
+        <span id="conn-status" class="conn" data-state="connecting" role="status" aria-label="本地服务连接状态">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="conn-label">连接中</span>
+        </span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切换深色模式" title="切换外观">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M19.3 4.7l-1.6 1.6M6.3 17.7l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 8.6 8.6 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="add-task" class="btn btn-primary" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>添加任务</button>
       </header>
-
-      <main id="main" class="main">
-        <section id="tasks-view" class="workbench-view" aria-label="当前任务工作区">
-          <section class="stage" aria-label="任务工作区">
-            <div id="workbench-empty" class="stage-empty">
-              <span class="empty-icon empty-icon-large" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V6a1.5 1.5 0 0 1 1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              </span>
-              <p class="empty-title">先选择一个任务</p>
-              <p class="empty-copy">任务模式和进度会在这里展开，运行反馈保持可见。</p>
+      <main id="main" tabindex="-1">
+        <section class="stage" aria-label="任务工作区">
+          <div id="workbench-empty">
+            <div class="welcome">
+              <div class="welcome-copy">
+                <h2>开启学习任务</h2>
+                <p>登录 U 校园账号，管理课程练习和学习时长。</p>
+                <button id="add-task-empty" class="btn btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>添加任务</button>
+              </div>
+              <img src="/static/study.svg" alt="" class="study-art">
             </div>
+            <h2 class="mode-heading">快捷开始</h2>
+            <div id="quick-modes" class="mode-cards"></div>
+          </div>
+          <div id="stage-content" class="stage-content" hidden>
+            <header class="stage-head">
+              <div class="stage-title">
+                <span id="stage-kicker" class="stage-kicker">当前任务</span>
+                <h2 id="stage-title">任务</h2>
+                <p id="stage-subtitle" class="stage-subtitle"></p>
+              </div>
+              <div id="stage-actions" class="stage-actions"></div>
+            </header>
 
-            <div id="stage-content" class="stage-content" hidden>
-              <header class="stage-head">
-                <div class="stage-title">
-                  <span id="stage-kicker" class="stage-kicker">当前任务</span>
-                  <h2 id="stage-title">任务</h2>
-                  <p id="stage-subtitle" class="stage-subtitle"></p>
-                </div>
-                <div id="stage-actions" class="stage-actions"></div>
-              </header>
-
-              <div id="stage-progress" class="stage-progress"></div>
-              <div id="stage-body" class="stage-body"></div>
-            </div>
-          </section>
+            <div id="mode-options" aria-label="任务步骤"></div>
+            <div id="stage-progress" class="stage-progress"></div>
+            <div id="stage-body" class="stage-body"></div>
+          </div>
         </section>
+        <div class="local-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v6c0 4-3 7-8 9.5C7 19 4 16 4 12V6ZM8.5 12l2.5 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span>仅当你选择保存时，账号凭据才会加密存入本机</span>
+        </div>
       </main>
     </div>
-
-    <aside class="context-sidebar" aria-label="运行检查器">
-      <div class="context-title">
-        <span>运行检查器</span>
-        <span class="context-caption">本机实时状态</span>
-      </div>
-      <section class="context-section context-status">
-        <div class="context-head">
-          <h2>正在处理</h2>
-          <span id="context-state-dot" class="state-dot" aria-hidden="true"></span>
-        </div>
-        <p id="context-state-label" class="context-value">等待任务</p>
-        <p id="context-state-note" class="context-note">添加任务后，这里会显示当前学习进度。</p>
-      </section>
-      <section class="context-section">
-        <h2>当前进度</h2>
-        <div class="context-progress"><strong id="context-progress">0%</strong><span id="context-count">0 / 0</span></div>
-        <div class="context-meter" role="progressbar" aria-label="当前任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span id="context-progress-fill"></span>
-        </div>
-      </section>
-      <section class="context-section">
-        <h2>本机信息</h2>
-        <dl class="context-details">
-          <div><dt>任务</dt><dd id="context-task-count">0</dd></div>
-          <div><dt>账号</dt><dd id="context-account">未添加</dd></div>
-          <div><dt>日志</dt><dd id="context-log-count">0 条</dd></div>
-        </dl>
-      </section>
-      <section class="context-section context-help">
-        <span class="context-help-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2M6 10h12v9H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        </span>
-        <div>
-          <h2>数据存储</h2>
-          <p>账号凭据使用 Windows DPAPI 加密，学习与网络记录仅在本机处理。</p>
-        </div>
-      </section>
-    </aside>
   </div>
 
-  <dialog id="add-task-dialog" class="dialog">
+  <dialog id="add-task-dialog" class="dialog" aria-labelledby="add-title">
     <form id="add-form" class="dialog-form" novalidate>
       <header class="dialog-head">
         <div>
-          <span class="dialog-kicker">新会话</span>
-          <h2>添加任务</h2>
+          <h2 id="add-title">添加任务</h2>
         </div>
         <button type="button" class="icon-btn" data-close aria-label="关闭">×</button>
       </header>
@@ -235,11 +150,11 @@
           <input id="add-remember" type="checkbox">
           <span>登录成功后保存到本机</span>
         </label>
-        <p class="hint">使用 Windows DPAPI 加密，仅当前用户可解密。</p>
+        <p class="hint">保存后可复用加密登录态，下次无需输入密码。</p>
       </div>
 
       <div id="add-saved" class="add-pane" hidden>
-        <div id="saved-list" class="saved-list" role="listbox" aria-label="已保存账号"></div>
+        <div id="saved-list" class="saved-list" role="group" aria-label="已保存账号"></div>
         <p class="hint">已保存账号优先复用本机加密登录态，失效时才重新登录。</p>
       </div>
 
@@ -294,23 +209,20 @@
             <h3>选择计时内容</h3>
             <span class="selection-hint" id="duration-target-count">0 个</span>
           </div>
-          <p>可多选，同时并行计时。总耗时接近单项最长时长。</p>
+          <p>多项练习可同时计时。请保持程序运行，学习时长以平台统计为准。</p>
         </div>
         <div id="duration-target-options" class="option-list" role="group" aria-label="计时内容"></div>
         <p id="duration-target-summary" class="selection-summary">请选择要累计时长的学习内容（可多选）</p>
       </div>
-      <div class="form-section compact-section">
-        <label class="duration-input-group duration-input-stack" for="duration-per-practice">
+      <footer class="stage-form-foot duration-action-bar">
+        <label class="duration-input-group" for="duration-per-practice">
           <span>每项时长（秒）</span>
           <input id="duration-per-practice" type="text" inputmode="numeric" value="30" required
-                 aria-describedby="duration-per-practice-hint" placeholder="30 或 10,30">
+                 aria-describedby="duration-per-practice-hint duration-target-error" placeholder="30 或 10,30">
         </label>
-        <p id="duration-per-practice-hint" class="hint">填 30 表示固定 30 秒；填 10,30 表示随机 10~30 秒。</p>
-        <p class="hint">学习时长以平台最终统计为准。请保持程序运行。</p>
-      </div>
-      <p id="duration-target-error" class="form-error" role="alert" hidden></p>
-      <footer class="stage-form-foot duration-action-bar">
         <button type="submit" class="btn btn-primary" id="duration-target-submit" disabled>开始并行计时</button>
+        <p id="duration-per-practice-hint" class="hint">固定 30 秒填 30，随机 10–30 秒填 10,30</p>
+        <p id="duration-target-error" class="form-error" role="alert" hidden></p>
       </footer>
     </form>
 
@@ -447,8 +359,7 @@
     </div>
   </dialog>
 
-  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside id="debug-drawer" class="drawer" aria-hidden="true" aria-label="运行诊断面板">
+  <dialog id="debug-drawer" class="drawer" aria-label="运行诊断面板">
     <header class="drawer-head">
       <div>
         <span class="drawer-kicker">运行诊断</span>
@@ -507,15 +418,17 @@
       </div>
       <div id="network-list" class="network-list"></div>
     </section>
-  </aside>
+  </dialog>
 
   <div id="toast-stack" class="toast-stack" aria-live="assertive"></div>
 
   <script src="/static/js/core.js" defer></script>
+  <script src="/static/js/stage.js" defer></script>
   <script src="/static/js/tasks.js" defer></script>
   <script src="/static/js/task-setup.js" defer></script>
   <script src="/static/js/catalog.js" defer></script>
   <script src="/static/js/accounts.js" defer></script>
+  <script src="/static/js/stream.js" defer></script>
   <script src="/static/js/diagnostics.js" defer></script>
   <script src="/static/js/shell.js" defer></script>
   <script src="/static/js/app.js" defer></script>

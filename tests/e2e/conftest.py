@@ -68,14 +68,14 @@ def base_url():
 
 
 def _launch_chromium(playwright):
+    preferred = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
+    if preferred:
+        return playwright.chromium.launch(headless=True, executable_path=preferred)
     try:
         return playwright.chromium.launch(headless=True)
     except Exception:
         # pip 版 Playwright 与已安装浏览器缓存版本不一致时，回退到本机浏览器。
         candidates = []
-        preferred = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH")
-        if preferred:
-            candidates.append(preferred)
         pattern = os.path.join(
             os.environ.get("LOCALAPPDATA", ""), "ms-playwright", "chromium-*", "chrome-win64", "chrome.exe"
         )
